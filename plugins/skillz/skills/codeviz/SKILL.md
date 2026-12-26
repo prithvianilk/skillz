@@ -1,6 +1,6 @@
 ---
 name: codeviz
-description: Create PlantUML diagrams from source code or a PR diff to explain codebase architecture, specific flows, service and module boundaries, entity lifecycles, database schemas, and exact SQL or JSON contract changes.
+description: Create diagrams from source code or a PR diff to explain codebase architecture, specific flows, service and module boundaries, entity lifecycles, database schemas, and exact SQL or JSON contract changes.
 ---
 
 # Codeviz
@@ -55,3 +55,10 @@ Distinguish changes that can be reverted by redeploying code from effects that s
 ## Deliver
 
 Create standalone PlantUML diagrams. Keep all relevant labels, boundary changes, and exact SQL inside the diagrams. Use concise annotations and skip separate descriptions, field tables, and companion reports. When the user requests HTML, embed only the diagrams with minimal navigation in one offline file. Validate with a local PlantUML renderer when available.
+
+
+### GitHub PR output
+
+When the calling PR workflow requests GitHub PR output, return GitHub-renderable fenced `mermaid` blocks for direct inclusion in the PR body. Keep the standalone PlantUML format for other requests. Apply the same source-grounding, diff colors, and boundary detail rules to the Mermaid views. Use Mermaid-compatible syntax and escape source text where needed. If a diagram type cannot express a required detail, use a compatible view or a diagram note that preserves it.
+
+Use the supplied comparison merge base and head as immutable commit references for all reads. Include concise source references alongside the blocks and return the comparison SHAs to the caller for verification.
