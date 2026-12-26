@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codeviz"
+  short_description: "Visualize code and PR diffs with PlantUML"
+  default_prompt: "Use $codeviz to diagram this codebase, flow, or PR diff."
