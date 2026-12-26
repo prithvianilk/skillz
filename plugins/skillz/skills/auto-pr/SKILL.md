@@ -1,6 +1,6 @@
 ---
 name: auto-pr
-description: Take current repository changes through pull request creation, CodeRabbit and CI monitoring, final review audit, and merge when every gate is clear. Use when the user asks for an automatic PR workflow, says auto PR, or explicitly requests raise, babysit, and merge as one operation.
+description: Take current repository changes through pull request creation, Codex review and CI monitoring, final review audit, and merge when every gate is clear. Use when the user asks for an automatic PR workflow, says auto PR, or explicitly requests raise, babysit, and merge as one operation.
 ---
 
 # Auto PR

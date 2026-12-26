@@ -8,7 +8,7 @@
   },
   "repository": "https://github.com/prithvianilk/skillz",
   "license": "MIT",
-  "keywords": ["github", "pull-request", "coderabbit", "code-review", "automation"],
+  "keywords": ["github", "pull-request", "codex-review", "code-review", "automation"],
   "skills": "./skills/",
   "interface": {
     "displayName": "PR Workflow Skills",
@@ -19,7 +19,7 @@
     "capabilities": ["Interactive", "Write"],
     "defaultPrompt": [
       "Use $auto-pr to raise the current changes, monitor review and CI, and merge when every gate is clear.",
-      "Use $raise-pr to open a PR and start CodeRabbit review.",
+      "Use $raise-pr to open a PR and request a Codex review.",
       "Use $babysit-pr to inspect PR feedback and CI.",
       "Use $merge-pr to merge when all gates pass."
     ]
