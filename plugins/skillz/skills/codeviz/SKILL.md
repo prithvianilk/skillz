@@ -13,6 +13,8 @@ Check for a repository-root `viz.md` first, on the relevant revisions for a diff
 
 ## Choose the views
 
+For a behavior-changing PR, start with sequence diagrams of the affected flows. Separate independent write and read paths so each can be followed from its own entry point to the persisted result or response. Use component, state, or schema views where they explain changes beyond that sequence.
+
 - **Architecture or whole codebase:** Start with a component diagram of the major boundaries and their dependencies. Add sequence diagrams for key flows and state diagrams or ERDs where they explain the domain. Split dense diagrams by subsystem.
 - **Specific flow:** Use a sequence diagram. Trace the entry point through service calls, database operations, events, consumers, and observable branches or failures. Keep participants at the boundary level and label messages with the operation, endpoint, or topic.
 - **Entity lifecycle:** Use a PlantUML state diagram for persistent or domain state changes, including lifecycles enforced implicitly by status fields and guards. Show observed initial and terminal states, transition triggers, and relevant guards. Label changes on edges and states.
@@ -21,6 +23,8 @@ Check for a repository-root `viz.md` first, on the relevant revisions for a diff
 ## Visualize a PR or diff
 
 Resolve the actual diff base and head. For a PR use its comparison or merge base and head, and read both revisions of affected files. For local changes use the requested comparison and state what it includes. Trace changed behavior through neighboring producers, consumers, schemas, and migrations even when those files are outside the diff.
+
+Use names from the code and domain for operations, fields, and records. For every value added or used differently, show where it originates and where it is consumed. Trace an identifier from the event, session, configuration, or lookup that supplies it to the record or response that uses it. Show optional inputs, fallbacks, and the outcome when a lookup misses whenever they affect the change.
 
 Use this palette in every diff view, with neutral styling for unchanged context and a visible legend. Use a PlantUML legend table with a separate labeled color swatch for each status. For a current-state view, use ordinary styling without diff colors.
 
@@ -38,21 +42,21 @@ Embed changed JSON directly in the diagram, in color-coded PlantUML notes attach
 - Amber modifications with exact before and after for each affected field's type, value, default, requiredness, or interpretation. Distinguish changes to what a field means from changes to a fixture value.
 - Red removals with the old name, type, and value or shape. For a rename, make both names visible and explain the relationship when supported by the code.
 
-Show changed query parameters, path parameters, and headers directly on their message as well. Include the exact wire name, an example wire value, its type, and changed defaults or semantics. Omit unchanged fields from the compact view. If placement matters, use the existing parent path as context. Show new or removed collection entries separately from changes to the item schema. For other boundaries, a selected-field JSON excerpt is fine when labeled as a diff excerpt. For API payloads, use the complete examples below.
+Show changed query parameters, path parameters, and headers directly on their message as well. Include the exact wire name, an example wire value, its type, and changed defaults or semantics. Omit unchanged fields from the compact view. If placement matters, use the existing parent path as context. Show new or removed collection entries separately from changes to the item schema. Apply the complete-example rules below to changed serialized contracts. Label excerpts of supporting internal data as excerpts.
 
-## Show complete changed API payloads
+## Show complete serialized examples
 
-For each added, modified, or removed API request or response payload, show the full serialized payload in a note at the call. Show the full new payload for an addition, the full old payload for a removal, and full Before and After payloads side by side or in paired notes for a modification. Label the missing side as absent. Include unchanged fields, all nested values, and each affected variant. Annotate exactly which values or fields changed using the diff palette.
+For each added, modified, or removed serialized contract at a changed boundary, show the full example at that step. This includes API requests and responses, events, persisted documents, and tool inputs and results. Show the full new example for an addition, the full old example for a removal, and full Before and After examples in paired notes for a modification. Label the missing side as absent. Cover each affected variant with the smallest realistic fixture. Keep unchanged fields and nested values in each example. Annotate changed fields or values with the diff palette. When a flow has both a stored document and a tool or API response, show each at its own boundary.
 
-Use a wire-level test for each applicable revision. A wire-level test runs the real HTTP client or handler against a local test peer and inspects the body the receiver actually gets. For outbound requests, point the real client at a local mock endpoint and inspect the captured request. For responses, send a test HTTP request to the real handler and inspect the response received by the test client. Run an existing test that checks the full body, or capture it with a local test peer. Use the same synthetic inputs for Before and After.
+Use the same synthetic inputs on each applicable revision and capture what the actual consumer receives or what the writer persists. Keep private runtime values out of the examples. For HTTP APIs, run a wire-level test using the real client or handler and a local test peer. For stored documents, read back the result of the real write path. For tool or event payloads, use the producer's serializer. Prefer an existing test that captures or asserts the complete example.
 
-Copy the full body from that evidence. Preserve literal text, prefixes, suffixes, whitespace, nesting, and wire types. For example, if a speech client prepends a fixed sentence, show the entire sentence followed by the synthetic message in the `input` field. If a full body cannot be verified, mark that payload as unverified and state what evidence is missing. If the payload is large, split the diagram while keeping the full payload visible.
+Copy the full example from that evidence. Preserve literal text, prefixes, suffixes, whitespace, nesting, and serialized types. For example, if a speech client prepends a fixed sentence, show the entire sentence followed by the synthetic message in the `input` field. Mark unverified payloads and identify the missing evidence. If the payload is large, split the diagram while keeping the full example visible.
 
 ## Preserve exact boundary changes
 
-Put exact changed SQL in notes on the sequence messages that execute it. Show backend variants as branches. For changed statements, include the complete before and after, or mark the missing side for an addition or removal. Preserve full dynamic templates and changed bindings. Label concrete examples with their inputs. When only a binding changes, show its before and after. An unchanged call may remain as neutral flow context.
+Inventory every added, modified, or removed SQL execution in the comparison, including calls whose SQL text stays the same but whose bindings change. Put the full statement on the sequence message that executes it or in a note attached to that message. Repeat the full SQL at each affected execution, including repeated calls with different bindings. Show complete Before and After statements and bindings for modifications, marking the missing side as absent for additions or removals. Show backend variants as branches. Unchanged queries may remain as neutral flow context.
 
-For non-API boundaries, trace the actual JSON through producers, consumers, serializers, schemas, and fixtures. Use exact source values or reproducible serialized examples for changed fields. Include each affected variant. Label unresolved dynamic values and omit private runtime data.
+Use the SQL emitted by the driver when available. Preserve dynamic clauses and show representative statements with synthetic inputs. Show a descriptive `$parameterName` for each positional bind in the diagram and label those names as display aliases. Keep actual named binds where the application already uses them. Show which code value supplies each binding, including any changed order or meaning. For a variable-length list, show one parameter per value in the example and state how the list expands.
 
 ## Prioritize architectural decisions
 
@@ -62,22 +66,22 @@ Distinguish changes that can be reverted by redeploying code from effects that s
 
 ## Deliver
 
-Before delivering in any format, compare each changed API payload shown in the diagram with the body captured or asserted by its wire-level test. If rendering, check that the complete examples and exact changed values are visible in the result.
+Before delivering, check every changed query and serialized contract against the comparison and the captured or asserted examples. Verify that each changed value has a visible source, each affected SQL call has its own full statement and bindings, and the diagram distinguishes persisted data from the delivered response.
 
 Create standalone PlantUML diagrams. Keep all relevant labels, boundary changes, and exact SQL inside the diagrams. Use concise annotations and skip separate descriptions, field tables, and companion reports. When the user requests HTML, embed only the diagrams with minimal navigation in one offline file. Validate with a local PlantUML renderer when available.
 
-### T3 chat output
-
-Render each diagram to an opaque PNG and embed that image in chat using Markdown image syntax with its absolute path. Keep the PlantUML source alongside it. A raster image keeps its label and background colors when T3 changes theme.
-
-Set the diagram canvas to white and use dark text. Start with these settings and explicitly use `#1F2937` for any labels whose element styling overrides the default. Keep the diff colors on strokes and light fills. Use light fills anywhere a label is drawn.
+Use an opaque white canvas and dark text for published images. Start with these settings and explicitly use `#1F2937` for any labels whose element styling overrides the default. Keep the diff colors on strokes and light fills. Use light fills anywhere a label is drawn.
 
 ```plantuml
 skinparam BackgroundColor #FFFFFF
 skinparam DefaultFontColor #1F2937
 ```
 
-Before posting, inspect the rendered PNG on light and dark surroundings. Check that the canvas is opaque and every label has at least 4.5:1 contrast against the surface directly behind it, including arrows, notes, legend cells, and SQL or JSON snippets. Fix styling and re-render if needed. Split diagrams whose labels are too small at chat width. If local rendering is unavailable, share the PlantUML source and report the rendering blocker.
+Inspect the rendered artifact at its destination width against light and dark surroundings before publishing. Check that every label has at least 4.5:1 contrast against the surface directly behind it, including arrows, notes, legend cells, and SQL or JSON snippets. Confirm that all statements and examples are visible, identifiers stay intact across line breaks, and diff colors remain distinguishable. Split dense views and re-render if text becomes too small.
+
+### T3 chat output
+
+Render each diagram to an opaque PNG and embed that image in chat using Markdown image syntax with its absolute path. Keep the PlantUML source alongside it. If local rendering is unavailable, share the PlantUML source and report the rendering blocker.
 
 ### GitHub PR output
 
