@@ -38,7 +38,13 @@ Embed changed JSON directly in the diagram, in color-coded PlantUML notes attach
 - Amber modifications with exact before and after for each affected field's type, value, default, requiredness, or interpretation. Distinguish changes to what a field means from changes to a fixture value.
 - Red removals with the old name, type, and value or shape. For a rename, make both names visible and explain the relationship when supported by the code.
 
-Show changed query parameters, path parameters, and headers directly on their message as well. Include the exact wire name, an example wire value, its type, and changed defaults or semantics. Omit unchanged fields from the compact view. If placement matters, use the existing parent path as context. Show new or removed collection entries separately from changes to the item schema. A selected-field JSON excerpt is fine when it is labeled as a diff excerpt. Keep the visible JSON focused on the changed fields.
+Show changed query parameters, path parameters, and headers directly on their message as well. Include the exact wire name, an example wire value, its type, and changed defaults or semantics. Omit unchanged fields from the compact view. If placement matters, use the existing parent path as context. Show new or removed collection entries separately from changes to the item schema. For other boundaries, a selected-field JSON excerpt is fine when labeled as a diff excerpt. For API payloads, use the complete examples below.
+
+## Show complete changed API payloads
+
+For each added, modified, or removed API request or response payload, show the full serialized payload in a note at the call. Show the full new payload for an addition, the full old payload for a removal, and full Before and After payloads side by side or in paired notes for a modification. Label the missing side as absent. Include unchanged fields, all nested values, and each affected variant. Annotate exactly which values or fields changed using the diff palette.
+
+Use the serializer or a wire-level test at each revision and the same representative input on both sides. Preserve literal text, prefixes, suffixes, whitespace, nesting, and wire types. For example, if a speech client prepends a fixed sentence, show that entire sentence and a sample message in the serialized `input` field. Use synthetic values for private data and label any unresolved runtime values. If the payload is large, split the diagram while keeping the full payload visible.
 
 ## Preserve exact boundary changes
 
@@ -59,6 +65,4 @@ Create standalone PlantUML diagrams. Keep all relevant labels, boundary changes,
 
 ### GitHub PR output
 
-When the calling PR workflow requests GitHub PR output, return GitHub-renderable fenced `mermaid` blocks for direct inclusion in the PR body. Keep the standalone PlantUML format for other requests. Apply the same source-grounding, diff colors, and boundary detail rules to the Mermaid views. Use Mermaid-compatible syntax and escape source text where needed. If a diagram type cannot express a required detail, use a compatible view or a diagram note that preserves it.
-
-Use the supplied comparison merge base and head as immutable commit references for all reads. Include concise source references alongside the blocks and return the comparison SHAs to the caller for verification.
+When the calling PR workflow requests GitHub PR output, render the PlantUML locally to standalone SVG files. Use the supplied merge base and head as immutable commit references for all source reads. Keep source references inside the diagrams. Return the SVG paths in display order and both comparison SHAs to the caller. Use the same rendered SVGs for any local preview and GitHub attachment. Report a blocker if the diagrams cannot be rendered.
