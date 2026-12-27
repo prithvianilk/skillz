@@ -44,13 +44,15 @@ Show changed query parameters, path parameters, and headers directly on their me
 
 For each added, modified, or removed API request or response payload, show the full serialized payload in a note at the call. Show the full new payload for an addition, the full old payload for a removal, and full Before and After payloads side by side or in paired notes for a modification. Label the missing side as absent. Include unchanged fields, all nested values, and each affected variant. Annotate exactly which values or fields changed using the diff palette.
 
-Use the serializer or a wire-level test at each revision and the same representative input on both sides. Preserve literal text, prefixes, suffixes, whitespace, nesting, and wire types. For example, if a speech client prepends a fixed sentence, show that entire sentence and a sample message in the serialized `input` field. Use synthetic values for private data and label any unresolved runtime values. If the payload is large, split the diagram while keeping the full payload visible.
+Use a wire-level test for each applicable revision. A wire-level test runs the real HTTP client or handler against a local test peer and inspects the body the receiver actually gets. For outbound requests, point the real client at a local mock endpoint and inspect the captured request. For responses, send a test HTTP request to the real handler and inspect the response received by the test client. Run an existing test that checks the full body, or capture it with a local test peer. Use the same synthetic inputs for Before and After.
+
+Copy the full body from that evidence. Preserve literal text, prefixes, suffixes, whitespace, nesting, and wire types. For example, if a speech client prepends a fixed sentence, show the entire sentence followed by the synthetic message in the `input` field. If a full body cannot be verified, mark that payload as unverified and state what evidence is missing. If the payload is large, split the diagram while keeping the full payload visible.
 
 ## Preserve exact boundary changes
 
 Put exact changed SQL in notes on the sequence messages that execute it. Show backend variants as branches. For changed statements, include the complete before and after, or mark the missing side for an addition or removal. Preserve full dynamic templates and changed bindings. Label concrete examples with their inputs. When only a binding changes, show its before and after. An unchanged call may remain as neutral flow context.
 
-Trace the actual JSON through producers, consumers, serializers, schemas, and fixtures. Use exact source values or reproducible serialized examples for changed fields. Include each affected variant. Label unresolved dynamic values and omit private runtime data.
+For non-API boundaries, trace the actual JSON through producers, consumers, serializers, schemas, and fixtures. Use exact source values or reproducible serialized examples for changed fields. Include each affected variant. Label unresolved dynamic values and omit private runtime data.
 
 ## Prioritize architectural decisions
 
@@ -59,6 +61,8 @@ Start with who calls whom and what each boundary promises. Put endpoint and topi
 Distinguish changes that can be reverted by redeploying code from effects that survive rollback. Look for lost or overwritten data, already-published events, changed persisted meaning, and consumers that start depending on a new contract. Describe the concrete consequence and any compatibility or migration constraint supported by the code. Skip speculative risks.
 
 ## Deliver
+
+Before delivering in any format, compare each changed API payload shown in the diagram with the body captured or asserted by its wire-level test. If rendering, check that the complete examples and exact changed values are visible in the result.
 
 Create standalone PlantUML diagrams. Keep all relevant labels, boundary changes, and exact SQL inside the diagrams. Use concise annotations and skip separate descriptions, field tables, and companion reports. When the user requests HTML, embed only the diagrams with minimal navigation in one offline file. Validate with a local PlantUML renderer when available.
 
