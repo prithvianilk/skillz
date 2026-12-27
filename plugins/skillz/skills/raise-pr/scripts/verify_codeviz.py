@@ -8,6 +8,8 @@ import sys
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 
 SHA = r"[0-9a-f]{40}"
@@ -20,13 +22,30 @@ END = "<!-- codeviz:end -->"
 class RenderedImages(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
-        self.images: set[tuple[str | None, str | None]] = set()
+        self.images: list[tuple[str, str]] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "img":
             image = dict(attrs)
-            self.images.add((image.get("alt"), image.get("src")))
-            self.images.add((image.get("alt"), image.get("data-canonical-src")))
+            alt, src = image.get("alt"), image.get("src")
+            if alt and src:
+                self.images.append((alt, src))
+
+    def source_for(self, alt: str, attachment: str) -> str:
+        attachment_id = attachment.rsplit("/", 1)[1]
+        for image_alt, source in self.images:
+            if image_alt != alt:
+                continue
+            if source == attachment:
+                return source
+            url = urlsplit(source)
+            if (
+                url.scheme == "https"
+                and url.netloc in {"private-user-images.githubusercontent.com", "user-images.githubusercontent.com"}
+                and url.path.endswith(f"-{attachment_id}.svg")
+            ):
+                return source
+        raise ValueError(f"GitHub did not render the Codeviz image with alt text {alt!r}.")
 
 
 def github_api(path: str, *args: str) -> bytes:
@@ -75,12 +94,16 @@ def verify(repository: str, number: int, merge_base: str, head: str, svgs: list[
     rendered = RenderedImages()
     rendered.feed(pr.get("body_html") or "")
     for (alt, url), svg in zip(images, svgs):
-        if (alt, url) not in rendered.images:
-            raise ValueError(f"GitHub did not render the Codeviz image for {svg.name}.")
+        source = rendered.source_for(alt, url)
         local = svg.read_bytes()
         if ET.fromstring(local).tag != "{http://www.w3.org/2000/svg}svg":
             raise ValueError(f"{svg.name} is not an SVG.")
-        if github_api(url) != local:
+        if source == url:
+            uploaded = github_api(url)
+        else:
+            with urlopen(source, timeout=30) as response:
+                uploaded = response.read(len(local) + 1)
+        if uploaded != local:
             raise ValueError(f"The uploaded image differs from {svg.name}.")
 
 
