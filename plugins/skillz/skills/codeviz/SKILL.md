@@ -66,7 +66,19 @@ Before delivering in any format, compare each changed API payload shown in the d
 
 Create standalone PlantUML diagrams. Keep all relevant labels, boundary changes, and exact SQL inside the diagrams. Use concise annotations and skip separate descriptions, field tables, and companion reports. When the user requests HTML, embed only the diagrams with minimal navigation in one offline file. Validate with a local PlantUML renderer when available.
 
+### T3 chat output
+
+Render each diagram to an opaque PNG and embed that image in chat using Markdown image syntax with its absolute path. Keep the PlantUML source alongside it. A raster image keeps its label and background colors when T3 changes theme.
+
+Set the diagram canvas to white and use dark text. Start with these settings and explicitly use `#1F2937` for any labels whose element styling overrides the default. Keep the diff colors on strokes and light fills. Use light fills anywhere a label is drawn.
+
+```plantuml
+skinparam BackgroundColor #FFFFFF
+skinparam DefaultFontColor #1F2937
+```
+
+Before posting, inspect the rendered PNG on light and dark surroundings. Check that the canvas is opaque and every label has at least 4.5:1 contrast against the surface directly behind it, including arrows, notes, legend cells, and SQL or JSON snippets. Fix styling and re-render if needed. Split diagrams whose labels are too small at chat width. If local rendering is unavailable, share the PlantUML source and report the rendering blocker.
 
 ### GitHub PR output
 
-When the calling PR workflow requests GitHub PR output, render the PlantUML locally to standalone SVG files. Use the supplied merge base and head as immutable commit references for all source reads. Keep source references inside the diagrams. Return the SVG paths in display order and both comparison SHAs to the caller. Use the same rendered SVGs for any local preview and GitHub attachment. Report a blocker if the diagrams cannot be rendered.
+When the calling PR workflow requests GitHub PR output, render the PlantUML locally to standalone SVG files. Use the supplied merge base and head as immutable commit references for all source reads. Keep source references inside the diagrams. Return the SVG paths in display order and both comparison SHAs to the caller. Use the rendered SVGs for GitHub attachments. For inline T3 chat, render PNGs from the same PlantUML sources. Report a blocker if the diagrams cannot be rendered.
