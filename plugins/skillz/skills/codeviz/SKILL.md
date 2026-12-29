@@ -20,6 +20,8 @@ For a behavior-changing PR, start with sequence diagrams of the affected flows. 
 - **Entity lifecycle:** Use a PlantUML state diagram for persistent or domain state changes, including lifecycles enforced implicitly by status fields and guards. Show observed initial and terminal states, transition triggers, and relevant guards. Label changes on edges and states.
 - **Database schema:** Use an ERD for a requested schema overview or a PR that changes the schema. For a schema diff, show added, removed, and modified tables, columns, types, constraints, indexes, or relationships. Include the exact changed DDL alongside the ERD. For query-only changes, put the SQL in the sequence flow and omit the diff ERD.
 
+When using Codeviz for a database schema change, add or update a version-controlled ERD in the project repository. Show the affected tables, columns, keys, and relationships.
+
 ## Visualize a PR or diff
 
 Resolve the actual diff base and head. For a PR use its comparison or merge base and head, and read both revisions of affected files. For local changes use the requested comparison and state what it includes. Trace changed behavior through neighboring producers, consumers, schemas, and migrations even when those files are outside the diff.
